@@ -1,10 +1,12 @@
 # ReactPHP TCP Socket & HTTP Device Server
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![PHP](https://img.shields.io/badge/PHP-%3E%3D7.0-777BB4?logo=php&logoColor=white)](https://www.php.net/)
+[![PHP](https://img.shields.io/badge/PHP-%3E%3D8.1-777BB4?logo=php&logoColor=white)](https://www.php.net/)
 [![ReactPHP](https://img.shields.io/badge/ReactPHP-Event--Driven-389AD5)](https://reactphp.org/)
 
 An asynchronous, event-driven TCP socket and HTTP bridge server built with PHP and [ReactPHP](https://reactphp.org/). Running both servers on a single non-blocking event loop, it registers connected TCP devices in memory, forwards messages between devices, checks device liveness, and exposes a lightweight HTTP dashboard and query interface to push commands to active connections.
+
+> **Note:** The original legacy version (PHP 7.x / `react/http` 0.8) is archived under release [`v0.1.0-legacy`](https://github.com/sinhsac/reactphp/releases/tag/v0.1.0-legacy).
 
 ## Key Features
 
@@ -16,8 +18,8 @@ An asynchronous, event-driven TCP socket and HTTP bridge server built with PHP a
 
 ## Tech Stack & Project Structure
 
-- **Language**: PHP 7.0+ (`ext-json`)
-- **Libraries**: `react/socket` (`^1.3.0`), `react/http` (`^0.8.5`)
+- **Language**: PHP 8.1+ (`ext-json`)
+- **Libraries**: `react/socket` (`^1.16`), `react/http` (`^1.11.1`)
 - **Package Manager**: [Composer](https://getcomposer.org/)
 
 ```text
@@ -41,8 +43,8 @@ An asynchronous, event-driven TCP socket and HTTP bridge server built with PHP a
 
 ## Prerequisites
 
-- PHP `>= 7.0` with the `json` extension enabled
-- [Composer](https://getcomposer.org/)
+- PHP `>= 8.1` with the `json` extension enabled
+- [Composer](https://getcomposer.org/) 2.x
 
 ## Getting Started
 

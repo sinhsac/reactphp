@@ -1,15 +1,15 @@
 <?php
 if (!isset($loop)) {
-    $loop = React\EventLoop\Factory::create();
+    $loop = React\EventLoop\Loop::get();
 }
 
 if (!isset($httpURI)) {
     $httpURI = '0.0.0.0:' . HTTP_PORT;
 }
 
-$httpSocket = new React\Socket\Server($httpURI, $loop);
+$httpSocket = new React\Socket\SocketServer($httpURI, [], $loop);
 
-$server = new React\Http\Server(function (Psr\Http\Message\ServerRequestInterface $request) {
+$server = new React\Http\HttpServer($loop, function (Psr\Http\Message\ServerRequestInterface $request) {
     $params = $request->getQueryParams();
     if (!isset($params['id']) || !isset($params['msg'])) {
         $body = "";
@@ -32,17 +32,20 @@ $server = new React\Http\Server(function (Psr\Http\Message\ServerRequestInterfac
         $body .= '<table class="table">';
         $body .= '<thead><tr><th>Device ID</th><th>Device Name</th><th>TCP/IP</th><th>Action</th></tr></thead><tbody>';
         foreach($GLOBALS[DS_CONNECT] as $deviceId => $deviceInfo) {
-            if (empty($deviceInfo[DEVICE_CONNECT]->getRemoteAddress())) {
+            $remoteAddress = $deviceInfo[DEVICE_CONNECT]->getRemoteAddress();
+            if (empty($remoteAddress)) {
                 unset($GLOBALS[DS_CONNECT][$deviceId]);
                 continue;
             }
-            $deviceName = $deviceInfo[DEVICE_NAME];
+            $escapedDeviceId = htmlspecialchars((string) $deviceId, ENT_QUOTES, 'UTF-8');
+            $escapedDeviceName = htmlspecialchars((string) $deviceInfo[DEVICE_NAME], ENT_QUOTES, 'UTF-8');
+            $escapedRemoteAddress = htmlspecialchars((string) $remoteAddress, ENT_QUOTES, 'UTF-8');
             $body .= "<tr>";
-            $body .= "<td>$deviceId</td>";
-            $body .= "<td>$deviceName</td>";
-            $body .= "<td>" . $deviceInfo[DEVICE_CONNECT]->getRemoteAddress() . "</td>";
-            $body .= '<td><form class="form-inline" method="get" action="/tcp/"> <input type="hidden" name="id" value="' . $deviceId . '" /> ';
-            $body .= '<div class="form-group"> <label for="msg">Send msg to [' . $deviceName . ']:</label> <input type="text" class="form-control" name="msg" id="msg"> </div> ';
+            $body .= "<td>$escapedDeviceId</td>";
+            $body .= "<td>$escapedDeviceName</td>";
+            $body .= "<td>$escapedRemoteAddress</td>";
+            $body .= '<td><form class="form-inline" method="get" action="/tcp/"> <input type="hidden" name="id" value="' . $escapedDeviceId . '" /> ';
+            $body .= '<div class="form-group"> <label for="msg">Send msg to [' . $escapedDeviceName . ']:</label> <input type="text" class="form-control" name="msg" id="msg"> </div> ';
             $body .= '<button type="submit" class="btn btn-success">Send</button> </form></td>';
             $body .= "</tr>";
 
@@ -51,7 +54,7 @@ $server = new React\Http\Server(function (Psr\Http\Message\ServerRequestInterfac
         $body .= '</div>';
         $body .= '</body>';
         $body .= '</html>';
-        return new React\Http\Response(
+        return new React\Http\Message\Response(
             200,
             array(
                 'Content-Type' => 'text/html'
@@ -63,7 +66,7 @@ $server = new React\Http\Server(function (Psr\Http\Message\ServerRequestInterfac
     $deviceId = $params['id'];
     $msg = $params['msg'];
     if (!isset($GLOBALS[DS_CONNECT][$deviceId])) {
-        return new React\Http\Response(
+        return new React\Http\Message\Response(
             200,
             array(
                 'Content-Type' => 'text/plain'
@@ -73,7 +76,7 @@ $server = new React\Http\Server(function (Psr\Http\Message\ServerRequestInterfac
     }
     $deviceInfo = $GLOBALS[DS_CONNECT][$deviceId];
     $deviceInfo[DEVICE_CONNECT]->write("$msg\n");
-    return new React\Http\Response(
+    return new React\Http\Message\Response(
         200,
         array(
             'Content-Type' => 'text/plain'
@@ -85,5 +88,3 @@ $server = new React\Http\Server(function (Psr\Http\Message\ServerRequestInterfac
 $server->listen($httpSocket);
 
 echo "\nhttp server at http://$httpURI";
-
-?>
